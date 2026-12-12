@@ -1,0 +1,221 @@
+# Notifications for Swiss Trail Closures: one automation from it per set of
+# phones. Settings → Automations → Create → From blueprint, after importing it
+# (the link is in the README).
+#
+# The integration fires `swiss_trail_closures_closure` with `type` reported,
+# started, changed or ended; this turns those into notifications. Muted
+# closures never reach it: the trigger only takes events with `muted: false`.
+# The Mute button's action carries the closure's entity, so any automation
+# from this blueprint mutes it, whichever phone pressed it.
+blueprint:
+  name: Trail closure notifications
+  description: >-
+    Notifies phones when a trail near you is closed, a closure is announced,
+    moves its dates, or the trail is open again, from Swiss Trail Closures.
+    Choose which of these, which networks, how near, and the language; each
+    notification can carry a Mute button for a closure that doesn't concern
+    you.
+  domain: automation
+  source_url: https://github.com/janvt/homeassistant-swiss-trail-closures/blob/main/blueprints/trail_closure_notifications.yaml
+  input:
+    phones:
+      name: Phones
+      description: The Home Assistant apps that get the notifications.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    types:
+      name: When
+      default: [reported, started, changed, ended]
+      selector:
+        select:
+          multiple: true
+          options:
+            - {label: "A closure is announced, before it starts", value: reported}
+            - {label: "A trail is closed", value: started}
+            - {label: "A closure moves its dates (extended, mostly)", value: changed}
+            - {label: "A trail is open again", value: ended}
+    networks:
+      name: Networks
+      description: Only closures of these networks.
+      default: [hiking, cycling, mountain_biking, skating]
+      selector:
+        select:
+          multiple: true
+          options:
+            - {label: Hiking, value: hiking}
+            - {label: Cycling, value: cycling}
+            - {label: Mountain biking, value: mountain_biking}
+            - {label: Skating, value: skating}
+    within:
+      name: Within
+      description: >-
+        Only closures this near the zone; 0 for all within the integration's
+        radius.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.5
+          unit_of_measurement: km
+          mode: box
+    entry:
+      name: Zone
+      description: >-
+        Only the closures of this Swiss Trail Closures entry, when there are
+        several (home, work, ...). Leave empty for all.
+      default: ""
+      selector:
+        config_entry:
+          integration: swiss_trail_closures
+    language:
+      name: Language
+      description: >-
+        Of the notification's own words. The reason and the description come
+        in the language set in the integration's options.
+      default: en
+      selector:
+        select:
+          options:
+            - {label: English, value: en}
+            - {label: Deutsch, value: de}
+            - {label: Français, value: fr}
+            - {label: Italiano, value: it}
+    description:
+      name: With the description
+      description: The canton's own words on the closure; some run long.
+      default: false
+      selector:
+        boolean:
+    mute_button:
+      name: Mute button
+      description: A button that mutes the closure, for one that doesn't concern you.
+      default: true
+      selector:
+        boolean:
+    url:
+      name: Opens
+      description: >-
+        A dashboard path the notification opens when tapped, such as
+        /dashboard-trails/closures. Leave empty to open Home Assistant.
+      default: ""
+      selector:
+        text:
+
+mode: queued
+max: 20
+
+triggers:
+  - trigger: event
+    event_type: swiss_trail_closures_closure
+    event_data:
+      muted: false
+    id: closure
+  - trigger: event
+    event_type: mobile_app_notification_action
+    id: mute
+
+variables:
+  phones: !input phones
+  types: !input types
+  networks: !input networks
+  within: !input within
+  entry: !input entry
+  language: !input language
+  with_description: !input description
+  mute_button: !input mute_button
+  url: !input url
+  # The Mute button's action: this, then the closure's entity.
+  prefix: "MUTE_TRAIL_CLOSURE:"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% if trigger.id == 'mute' %}
+        {{ (trigger.event.data.get('action') or '').startswith(prefix) }}
+      {% else %}
+        {% set e = trigger.event.data %}
+        {{ e.type in types
+           and (e.networks or []) | select('in', networks) | list | count > 0
+           and (within | float(0) == 0 or (e.distance_km | float(0)) <= within | float(0))
+           and (not entry or e.entry_id == entry) }}
+      {% endif %}
+
+actions:
+  - if:
+      - condition: trigger
+        id: mute
+    then:
+      - action: swiss_trail_closures.mute
+        target:
+          entity_id: "{{ trigger.event.data.action[prefix | length:] }}"
+    else:
+      - variables:
+          e: "{{ trigger.event.data }}"
+          words: >-
+            {{ {
+              'en': {'reported': 'Trail closure announced', 'started': 'Trail closed',
+                     'changed': 'Trail closure changed', 'ended': 'Trail open again',
+                     'closed': 'Closed', 'open': 'No longer closed', 'from': 'from', 'until': 'until',
+                     'now': 'now', 'was': 'was', 'away': '{} km away', 'detour': 'detour signposted',
+                     'no_detour': 'no detour', 'mute': 'Mute', 'date': '%-d %b'},
+              'de': {'reported': 'Sperrung angekündigt', 'started': 'Weg gesperrt',
+                     'changed': 'Sperrung geändert', 'ended': 'Weg wieder offen',
+                     'closed': 'Gesperrt', 'open': 'Nicht mehr gesperrt', 'from': 'ab', 'until': 'bis',
+                     'now': 'jetzt', 'was': 'vorher', 'away': '{} km entfernt', 'detour': 'Umleitung signalisiert',
+                     'no_detour': 'keine Umleitung', 'mute': 'Stummschalten', 'date': '%-d.%-m.'},
+              'fr': {'reported': 'Fermeture annoncée', 'started': 'Chemin fermé',
+                     'changed': 'Fermeture modifiée', 'ended': 'Chemin rouvert',
+                     'closed': 'Fermé', 'open': 'Plus fermé', 'from': 'dès le', 'until': "jusqu'au",
+                     'now': 'désormais', 'was': 'avant', 'away': 'à {} km', 'detour': 'déviation signalée',
+                     'no_detour': 'pas de déviation', 'mute': 'Sourdine', 'date': '%-d.%-m.'},
+              'it': {'reported': 'Chiusura annunciata', 'started': 'Sentiero chiuso',
+                     'changed': 'Chiusura modificata', 'ended': 'Sentiero riaperto',
+                     'closed': 'Chiuso', 'open': 'Non più chiuso', 'from': 'dal', 'until': 'fino al',
+                     'now': 'ora', 'was': 'prima', 'away': 'a {} km', 'detour': 'deviazione segnalata',
+                     'no_detour': 'nessuna deviazione', 'mute': 'Silenzia', 'date': '%-d.%-m.'},
+            }[language] }}
+          message: >-
+            {%- set w = words -%}
+            {%- macro day(d, f) -%}{{ strptime(d, '%Y-%m-%d').strftime(f) }}{%- endmacro -%}
+            {%- set reason = e.reason_text or w.closed -%}
+            {%- set before = e.get('previous_ends') or e.get('previous_starts') -%}
+            {%- if e.ends -%}{%- set when = w.until ~ ' ' ~ day(e.ends, w.date) -%}
+            {%- elif e.starts and not e.started -%}{%- set when = w.from ~ ' ' ~ day(e.starts, w.date) -%}
+            {%- else -%}{%- set when = e.duration or '' -%}{%- endif -%}
+            {%- set parts = [w.open ~ ' (' ~ reason ~ ')'] if e.type == 'ended' else [reason] -%}
+            {%- if e.type == 'changed' -%}
+              {%- set parts = parts + [w.now ~ ' ' ~ when ~ ((' (' ~ w.was ~ ' ' ~ day(before, w.date) ~ ')') if before else '')] -%}
+            {%- elif e.type != 'ended' and when -%}
+              {%- set parts = parts + [when] -%}
+            {%- endif -%}
+            {%- set parts = parts + [w.away.replace('{}', e.distance_km | string)] -%}
+            {%- if e.type != 'ended' -%}
+              {%- set parts = parts + [w.detour if e.detour else w.no_detour] -%}
+            {%- endif -%}
+            {{ parts | join(' · ') }}{{ '\n\n' ~ e.description if with_description and e.description }}
+          payload: >-
+            {% set d = {'group': 'trail-closures', 'tag': 'trail-closure-' ~ e.key} %}
+            {% if url %}{% set d = dict(d, url=url, clickAction=url) %}{% endif %}
+            {% if mute_button and e.type != 'ended' and e.entity_id %}
+              {% set d = dict(d, actions=[{'action': prefix ~ e.entity_id, 'title': words.mute}]) %}
+            {% endif %}
+            {{ d }}
+          # notify.mobile_app_<the app's device name>: what the app registers.
+          targets: >-
+            {% set ns = namespace(t=[]) %}
+            {% for p in ([phones] if phones is string else phones) %}
+              {% set ns.t = ns.t + ['notify.mobile_app_' ~ (device_attr(p, 'name') | slugify)] %}
+            {% endfor %}
+            {{ ns.t }}
+      - repeat:
+          for_each: "{{ targets }}"
+          sequence:
+            - action: "{{ repeat.item }}"
+              data:
+                title: "{{ words[e.type] }}: {{ e.title }}"
+                message: "{{ message }}"
+                data: "{{ payload }}"
