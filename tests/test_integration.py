@@ -239,3 +239,16 @@ async def test_in_a_language_chosen(hass, entry, site, freezer):
     closure = hass.states.get("sensor.trail_closures_near_home")
     reasons = {c["reason_text"] for c in closure.attributes["closures"]}
     assert "Costruzione e manutenzione" in reasons
+
+
+async def test_a_closure_without_dates_is_listed_without_them(
+    hass, entry, site, freezer
+):
+    """ "Until further notice": no `ends`, rather than `ends: null`."""
+    freezer.move_to(TODAY)
+    await setup(hass, entry)
+    listed = {c["title"]: c for c in hass.states.get(SENSOR).attributes["closures"]}
+    assert "ends" not in listed["Oberalppass - Tomasee (Lai da Tuma)"]
+    assert listed["Andermatt-Göschenen"]["ends"] == "2027-05-14"
+    for closure in listed.values():
+        assert None not in closure.values(), closure

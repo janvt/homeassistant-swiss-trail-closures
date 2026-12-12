@@ -48,13 +48,13 @@ class NearbySensor(CoordinatorEntity[ClosuresCoordinator], SensorEntity):
         current, upcoming = [], []
         for nearby in self.coordinator.data.values():
             details = describe(nearby, self.coordinator.language(nearby))
-            listed = {name: details[name] for name in LISTED if name in details}
-            if nearby.started:
-                listed["ends"] = details.get("ends")
-                current.append(listed)
-            else:
-                listed["starts"] = details.get("starts")
-                upcoming.append(listed)
+            # When those in force end, when those to come start: left out, as
+            # on the closures' own entities, when the duration gives no date.
+            date = "ends" if nearby.started else "starts"
+            listed = {
+                name: details[name] for name in (*LISTED, date) if name in details
+            }
+            (current if nearby.started else upcoming).append(listed)
         return {
             "radius_km": self.coordinator.radius_km,
             "networks": self.coordinator.networks,
