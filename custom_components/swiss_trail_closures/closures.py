@@ -16,6 +16,11 @@ What is read, and why:
   detours, and the same in more than one layer when it closes more than one
   network.  They are put back together by their text.  The lines' ids cannot
   be used: they are new every day.
+- A closure is then known by its title and where its closed stretches start
+  and end, not by its text: a closure extended ("bis 17.12." becoming "bis
+  31.12.") or reworded is the same closure, which keeps its entity and its
+  mute, and is told as changed rather than as one ending and another
+  starting.
 - The duration is free text ("01.10.2026 – 11.12.2026", "bis auf Weiteres",
   "bis Ende 2027").  Only dates written out are read: a vague one is not
   guessed at, as an end guessed too early ("bis Frühjahr 2026") would hide a
@@ -239,7 +244,7 @@ def nearest_on_line(centre: Point, line: Line) -> tuple[float, Point]:
     return best
 
 
-def closure_key(properties: dict) -> str:
+def text_key(properties: dict) -> str:
     """What the lines of one closure share: its German text."""
     text = "\x1f".join(
         str(properties.get(name) or "").strip()
@@ -248,17 +253,30 @@ def closure_key(properties: dict) -> str:
     return hashlib.sha1(text.encode()).hexdigest()[:12]
 
 
+def closure_key(closure: Closure) -> str:
+    """Who a closure is, through edits to its text and dates: its title and
+    the ends of its closed stretches (of its detours, when only the route
+    changed), to about 10 m."""
+    ends = sorted(
+        (round(p.latitude, 4), round(p.longitude, 4))
+        for line in closure.closed_ways or closure.detours
+        for p in (line[0], line[-1])
+    )
+    title = str(closure.properties.get("title_de") or "").strip()
+    return hashlib.sha1(f"{title}\x1f{ends}".encode()).hexdigest()[:12]
+
+
 def group(features: Iterable[dict]) -> list[Closure]:
-    """Lines into closures."""
+    """Lines into closures, each known by its closure_key."""
     closures: dict[str, Closure] = {}
-    seen: set[tuple[str, tuple]] = set()
+    seen: set[tuple[str, str, tuple]] = set()
     for feature in features:
         properties = feature.get("properties") or {}
         geometry = feature.get("geometry") or {}
         line = _line(geometry)
         if not line:
             continue
-        key = closure_key(properties)
+        key = text_key(properties)
         closure = closures.setdefault(key, Closure(key=key, properties=properties))
         closure.networks.update(
             LANDS[land]
@@ -266,15 +284,28 @@ def group(features: Iterable[dict]) -> list[Closure]:
             if land.strip() in LANDS
         )
         label = properties.get("label")
-        # The same line in two layers.
-        if (label, line) in seen:
+        # The same line in two layers, with the same text.  With another (one
+        # layer edited before the other), merging by closure_key below drops it.
+        if (key, label, line) in seen:
             continue
-        seen.add((label, line))
+        seen.add((key, label, line))
         if label == DETOUR:
             closure.detours.append(line)
         else:
             closure.closed_ways.append(line)
-    return list(closures.values())
+    # The same closure twice, under two texts: one, with the lines of both.
+    by_key: dict[str, Closure] = {}
+    for closure in closures.values():
+        closure.key = closure_key(closure)
+        if (first := by_key.get(closure.key)) is None:
+            by_key[closure.key] = closure
+            continue
+        first.networks |= closure.networks
+        first.closed_ways += [
+            w for w in closure.closed_ways if w not in first.closed_ways
+        ]
+        first.detours += [d for d in closure.detours if d not in first.detours]
+    return list(by_key.values())
 
 
 def _line(geometry: dict) -> Line | None:

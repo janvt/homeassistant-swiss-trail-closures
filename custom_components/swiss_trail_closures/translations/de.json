@@ -61,5 +61,19 @@
                 "en": "Englisch"
             }
         }
+    },
+    "services": {
+        "mute": {
+            "name": "Sperrung stummschalten",
+            "description": "Zählt die Sperrung nicht mehr zu denen in der Nähe und markiert ihre Ereignisse als stumm. Sie bleibt auf der Karte."
+        },
+        "unmute": {
+            "name": "Stummschaltung aufheben",
+            "description": "Zählt die Sperrung wieder mit; ihre Ereignisse sind nicht mehr stumm."
+        },
+        "toggle_mute": {
+            "name": "Stummschaltung umschalten",
+            "description": "Schaltet die Sperrung stumm, oder wieder laut, wenn sie stumm ist."
+        }
     }
 }

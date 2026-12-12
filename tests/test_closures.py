@@ -124,3 +124,30 @@ def test_the_distances_around_andermatt(features):
     assert km["Andermatt-Göschenen"] == 0.8
     assert km["Oberalppass - Tomasee (Lai da Tuma)"] == 6.5
     assert km["Airolo - Stalvedro"] == 12.2
+
+
+def test_a_closure_extended_or_reworded_keeps_its_key(features):
+    """Extending a closure is an edit of its text: it must stay the same
+    closure, keeping its entity and its mute."""
+    lines = features("hiking")
+    before = {c.properties["title_de"]: c.key for c in group(lines)}
+    for line in lines:
+        if line["properties"]["title_de"] == "Andermatt-Göschenen":
+            line["properties"]["duration_de"] = "02.11.2026 – 31.05.2027"
+            line["properties"]["abstract_de"] += " Verlängert."
+    after = {c.properties["title_de"]: c.key for c in group(lines)}
+    assert after == before
+
+
+def test_one_closure_under_two_texts_is_one(features):
+    """A closure of cycling and skating is in both layers; one layer edited
+    before the other is still one closure."""
+    cycling, skating = features("cycling"), features("skating")
+    for line in skating:
+        line["properties"]["duration_de"] = "bis 30.06.2027"
+    sierre = [
+        c for c in group(cycling + skating) if c.properties["title_de"] == "Sierre"
+    ]
+    assert len(sierre) == 1
+    assert sierre[0].networks == {"cycling", "skating"}
+    assert (len(sierre[0].closed_ways), len(sierre[0].detours)) == (1, 1)

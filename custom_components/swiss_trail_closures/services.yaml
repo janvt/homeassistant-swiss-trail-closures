@@ -1,0 +1,15 @@
+mute:
+  target:
+    entity:
+      integration: swiss_trail_closures
+      domain: geo_location
+unmute:
+  target:
+    entity:
+      integration: swiss_trail_closures
+      domain: geo_location
+toggle_mute:
+  target:
+    entity:
+      integration: swiss_trail_closures
+      domain: geo_location

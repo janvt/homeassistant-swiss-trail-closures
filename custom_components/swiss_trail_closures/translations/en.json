@@ -61,5 +61,19 @@
                 "en": "English"
             }
         }
+    },
+    "services": {
+        "mute": {
+            "name": "Mute closure",
+            "description": "Leaves the closure out of the count of those nearby, and marks its events muted. It stays on the map."
+        },
+        "unmute": {
+            "name": "Unmute closure",
+            "description": "Counts the closure again, and its events are no longer muted."
+        },
+        "toggle_mute": {
+            "name": "Toggle mute",
+            "description": "Mutes the closure, or unmutes it when muted."
+        }
     }
 }
