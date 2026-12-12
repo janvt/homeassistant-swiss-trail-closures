@@ -90,6 +90,34 @@ target:
 A mute holds through the closure being extended or reworded, and through
 restarts. It is forgotten two weeks after the closure was last seen.
 
+## Notifications
+
+The integration sends no notifications itself: it fires events (below), and
+the **Trail closure notifications** blueprint turns them into notifications
+on your phones.
+
+[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjanvt%2Fhomeassistant-swiss-trail-closures%2Fblob%2Fmain%2Fblueprints%2Ftrail_closure_notifications.yaml)
+
+Then Settings → Automations → Create automation → Trail closure notifications.
+It asks for:
+
+| | |
+|---|---|
+| Phones | The Home Assistant apps to notify, one or more |
+| When | A closure is announced, a trail is closed, a closure moves its dates, a trail is open again (all by default) |
+| Networks | Only closures of these (all by default) |
+| Within | Only closures this near, tighter than the integration's radius (0: all) |
+| Zone | Only one entry's closures, when you have several |
+| Language | Of the notification's own words: English, German, French or Italian. The reason and description come in the integration's language |
+| With the description | The canton's own words too |
+| Mute button | Mutes the closure from the notification (on by default) |
+| Opens | A dashboard path the notification opens when tapped |
+
+> **Trail closed: Andermatt-Göschenen** <br> Felssturz / Steinschlag · until 14 May · 1.2 km away · detour signposted
+
+Muted closures are never notified. Make several automations from it for
+different phones or rules.
+
 ## Events
 
 `swiss_trail_closures_closure` is fired when a closure within the radius:
@@ -106,22 +134,16 @@ Its data has the closure's `entity_id` (none once it ended), `title`,
 `distance_km`, `started`, `starts`, `ends`, `duration`, whether it is `muted`,
 and the entry's `zone` and `entry_id`. Nothing is fired for what was already
 there when the integration was set up, after a restart, or when the zone,
-radius or networks change.
+radius or networks change. For anything the blueprint doesn't do, trigger
+your own automation on it:
 
 ```yaml
-alias: Trail closures
 triggers:
   - trigger: event
     event_type: swiss_trail_closures_closure
     event_data:
       muted: false
-actions:
-  - action: notify.notify
-    data:
-      title: "{{ trigger.event.data.title }}: {{ trigger.event.data.type }}"
-      message: >
-        {{ trigger.event.data.reason_text }}, {{ trigger.event.data.duration }}.
-        {{ trigger.event.data.description }}
+      type: started
 ```
 
 ## What it does not know
