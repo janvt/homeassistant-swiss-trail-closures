@@ -77,3 +77,24 @@ async def test_the_options(hass, entry, site):
         CONF_NETWORKS: ["mountain_biking"],
         CONF_LANGUAGE: "local",
     }
+
+
+def test_every_language_has_every_text():
+    """A text missing in one language shows its raw key in that language's
+    UI, and nothing else notices: the four of Switzerland's closures."""
+    import json
+    from pathlib import Path
+
+    folder = Path(__file__).parent.parent / "custom_components/swiss_trail_closures"
+
+    def keys(node, path=()):
+        if isinstance(node, dict):
+            return {
+                k for name, value in node.items() for k in keys(value, (*path, name))
+            }
+        return {path}
+
+    english = keys(json.loads((folder / "translations/en.json").read_text()))
+    for language in ("de", "fr", "it"):
+        found = keys(json.loads((folder / f"translations/{language}.json").read_text()))
+        assert found == english, (language, sorted(english ^ found))

@@ -33,6 +33,7 @@ Or copy `custom_components/swiss_trail_closures` into your configuration's
 
 One entry per zone: add another for a holiday flat, or for the trailhead you
 drive to. The radius, networks and language can be changed later under **Configure**.
+The integration's own screens are in English, German, French and Italian.
 
 ## Entities
 
