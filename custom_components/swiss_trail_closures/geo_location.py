@@ -12,6 +12,7 @@ from typing import Any
 from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -36,6 +37,14 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     entities: dict[str, ClosureEvent] = {}
+
+    # Muting a closure: it stays on the map, marked, but is not counted, and
+    # its events say it is muted. For closures that last months and do not
+    # matter, a trail you never take.
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service("mute", None, "async_mute")
+    platform.async_register_entity_service("unmute", None, "async_unmute")
+    platform.async_register_entity_service("toggle_mute", None, "async_toggle_mute")
 
     @callback
     def sync() -> None:
@@ -94,10 +103,24 @@ class ClosureEvent(CoordinatorEntity[ClosuresCoordinator], GeolocationEvent):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
-            name: value
-            for name, value in self._details.items()
-            if name not in ("title", "distance_km")
+            **{
+                name: value
+                for name, value in self._details.items()
+                if name not in ("title", "distance_km")
+            },
+            "muted": self.coordinator.is_muted(self.key),
         }
+
+    async def async_mute(self) -> None:
+        self.coordinator.async_set_muted(self.key, True)
+
+    async def async_unmute(self) -> None:
+        self.coordinator.async_set_muted(self.key, False)
+
+    async def async_toggle_mute(self) -> None:
+        self.coordinator.async_set_muted(
+            self.key, not self.coordinator.is_muted(self.key)
+        )
 
     @callback
     def async_gone(self) -> None:

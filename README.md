@@ -33,6 +33,7 @@ Or copy `custom_components/swiss_trail_closures` into your configuration's
 
 One entry per zone: add another for a holiday flat, or for the trailhead you
 drive to. The radius, networks and language can be changed later under **Configure**.
+The integration's own screens are in English, German, French and Italian.
 
 ## Entities
 
@@ -41,7 +42,7 @@ a sensor, and one `geo_location` entity per closure within the radius.
 
 | Entity | |
 |---|---|
-| `sensor.trail_closures_near_home` | How many closures are in force within the radius. `closures` lists them, nearest first; `upcoming` those announced but not started yet (the site announces up to a week ahead) |
+| `sensor.trail_closures_near_home` | How many closures are in force within the radius, the muted ones left out. `closures` lists them, nearest first; `upcoming` those announced but not started yet (the site announces up to a week ahead); `muted` the muted ones |
 | `geo_location.trail_closure_<title>` | One per closure, at the closed stretch's point nearest the zone. Its state is the distance in km |
 
 A closure's attributes:
@@ -59,6 +60,7 @@ A closure's attributes:
 | `reported_by`, `link`, `document` | Where given |
 | `local_language` | The language it was reported in: `de`, `fr` or `it` |
 | `texts` | The title, description, reason and duration in every language the site has: `texts.fr.description` |
+| `muted` | Whether it is muted |
 
 Closures come and go: one that ends, or is no longer reported, is removed, from
 the entity registry too.
@@ -73,28 +75,54 @@ entities:
   - zone.home
 ```
 
-### A notification when a closure appears nearby
+## Muting a closure
+
+Some closures last months on a trail you never take. Mute one and it stays on
+the map, marked `muted`, but leaves the sensor's count and its events say it is
+muted, so notifications can skip it:
 
 ```yaml
-alias: Trail closure nearby
+action: swiss_trail_closures.mute          # or unmute, or toggle_mute
+target:
+  entity_id: geo_location.trail_closure_andermatt_goschenen
+```
+
+A mute holds through the closure being extended or reworded, and through
+restarts. It is forgotten two weeks after the closure was last seen.
+
+## Events
+
+`swiss_trail_closures_closure` is fired when a closure within the radius:
+
+| `type` | |
+|---|---|
+| `reported` | is new, announced but not in force yet |
+| `started` | is in force: new, or announced before and now started |
+| `changed` | starts or ends on another day: extended, mostly. `previous_starts` and `previous_ends` say what they were |
+| `ended` | is gone: it ended, or is no longer reported |
+
+Its data has the closure's `entity_id` (none once it ended), `title`,
+`description`, `reason`, `reason_text`, `kind`, `detour`, `networks`,
+`distance_km`, `started`, `starts`, `ends`, `duration`, whether it is `muted`,
+and the entry's `zone` and `entry_id`. Nothing is fired for what was already
+there when the integration was set up, after a restart, or when the zone,
+radius or networks change.
+
+```yaml
+alias: Trail closures
 triggers:
-  - trigger: geo_location
-    source: swiss_trail_closures
-    zone: zone.home
-    event: enter
+  - trigger: event
+    event_type: swiss_trail_closures_closure
+    event_data:
+      muted: false
 actions:
   - action: notify.notify
     data:
-      title: "Closed: {{ trigger.to_state.name }}"
+      title: "{{ trigger.event.data.title }}: {{ trigger.event.data.type }}"
       message: >
-        {{ trigger.to_state.attributes.reason_text }},
-        {{ trigger.to_state.attributes.duration }}.
-        {{ trigger.to_state.attributes.description }}
+        {{ trigger.event.data.reason_text }}, {{ trigger.event.data.duration }}.
+        {{ trigger.event.data.description }}
 ```
-
-A `geo_location` trigger fires when the closure's point lies inside the zone,
-so give it a zone as large as the walks you care about. Or trigger on the
-sensor's state.
 
 ## What it does not know
 

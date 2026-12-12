@@ -41,12 +41,17 @@ class NearbySensor(CoordinatorEntity[ClosuresCoordinator], SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return sum(1 for n in self.coordinator.data.values() if n.started)
+        """The closures in force, those muted left out."""
+        return sum(
+            1
+            for key, n in self.coordinator.data.items()
+            if n.started and not self.coordinator.is_muted(key)
+        )
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        current, upcoming = [], []
-        for nearby in self.coordinator.data.values():
+        current, upcoming, muted = [], [], []
+        for key, nearby in self.coordinator.data.items():
             details = describe(nearby, self.coordinator.language(nearby))
             # When those in force end, when those to come start: left out, as
             # on the closures' own entities, when the duration gives no date.
@@ -54,10 +59,14 @@ class NearbySensor(CoordinatorEntity[ClosuresCoordinator], SensorEntity):
             listed = {
                 name: details[name] for name in (*LISTED, date) if name in details
             }
-            (current if nearby.started else upcoming).append(listed)
+            if self.coordinator.is_muted(key):
+                muted.append(listed)
+            else:
+                (current if nearby.started else upcoming).append(listed)
         return {
             "radius_km": self.coordinator.radius_km,
             "networks": self.coordinator.networks,
             "closures": current,
             "upcoming": upcoming,
+            "muted": muted,
         }

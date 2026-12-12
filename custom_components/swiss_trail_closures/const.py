@@ -33,6 +33,13 @@ LOCAL = "local"
 LANGUAGE_CHOICES = [HOME_ASSISTANT, LOCAL, "de", "fr", "it", "en"]
 DEFAULT_LANGUAGE = HOME_ASSISTANT
 
+# Fired for a closure reported, started, changed or ended near the zone:
+# changes.py.
+EVENT_CLOSURE = "swiss_trail_closures_closure"
+# How many days a mute is kept for a closure no longer seen, before it is
+# forgotten: it outlives a read or two that miss it.
+MUTE_KEPT = 14
+
 # The closures are checked and published once a day, usually the day after
 # they are reported.  The whole of Switzerland is downloaded each time (about
 # 9 MB for all four networks, 7 MB of it hiking), so that where you are never

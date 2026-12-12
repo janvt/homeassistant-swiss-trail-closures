@@ -1,0 +1,79 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Les fermetures autour de cette zone sont déjà configurées"
+        },
+        "error": {
+            "no_zone": "Cette zone n'existe pas",
+            "no_networks": "Choisissez au moins un réseau"
+        },
+        "step": {
+            "user": {
+                "title": "Swiss Trail Closures",
+                "description": "Fermetures et déviations de chemins de randonnée et d'itinéraires à vélo, en VTT et en rollers, telles qu'annoncées à Suisse Rando et à SuisseMobile. Toute la Suisse est téléchargée et triée ici : votre position ne quitte jamais Home Assistant.",
+                "data": {
+                    "zone": "Autour de",
+                    "radius_km": "Rayon",
+                    "networks": "Réseaux",
+                    "language": "Langue"
+                },
+                "data_description": {
+                    "radius_km": "Les fermetures dont le tronçon fermé s'approche autant de la zone",
+                    "networks": "La randonnée comprend les chemins de randonnée et les itinéraires de La Suisse à pied",
+                    "language": "Les fermetures sont annoncées dans la langue parlée sur place ; les autres sont des traductions. Par défaut : la langue de Home Assistant"
+                }
+            }
+        }
+    },
+    "options": {
+        "error": {
+            "no_networks": "Choisissez au moins un réseau"
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "radius_km": "Rayon",
+                    "networks": "Réseaux",
+                    "language": "Langue"
+                },
+                "data_description": {
+                    "language": "Les fermetures sont annoncées dans la langue parlée sur place ; les autres sont des traductions. Par défaut : la langue de Home Assistant"
+                }
+            }
+        }
+    },
+    "selector": {
+        "networks": {
+            "options": {
+                "hiking": "Randonnée",
+                "cycling": "Vélo",
+                "mountain_biking": "VTT",
+                "skating": "Rollers"
+            }
+        },
+        "language": {
+            "options": {
+                "home_assistant": "Langue de Home Assistant",
+                "local": "Celle de la région (telle qu'annoncée)",
+                "de": "Allemand",
+                "fr": "Français",
+                "it": "Italien",
+                "en": "Anglais"
+            }
+        }
+    },
+    "services": {
+        "mute": {
+            "name": "Mettre la fermeture en sourdine",
+            "description": "Ne compte plus la fermeture parmi celles à proximité et marque ses événements comme en sourdine. Elle reste sur la carte."
+        },
+        "unmute": {
+            "name": "Réactiver la fermeture",
+            "description": "Compte de nouveau la fermeture ; ses événements ne sont plus en sourdine."
+        },
+        "toggle_mute": {
+            "name": "Basculer la sourdine",
+            "description": "Met la fermeture en sourdine, ou la réactive si elle l'est."
+        }
+    }
+}

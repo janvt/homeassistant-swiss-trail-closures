@@ -1,0 +1,79 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Le chiusure attorno a questa zona sono già configurate"
+        },
+        "error": {
+            "no_zone": "Questa zona non esiste",
+            "no_networks": "Scegli almeno una rete"
+        },
+        "step": {
+            "user": {
+                "title": "Swiss Trail Closures",
+                "description": "Chiusure e deviazioni di sentieri escursionistici e di percorsi in bici, in mountain bike e sui pattini, come annunciate a Sentieri Svizzeri e a SvizzeraMobile. Viene scaricata tutta la Svizzera e filtrata qui: la tua posizione non lascia mai Home Assistant.",
+                "data": {
+                    "zone": "Attorno a",
+                    "radius_km": "Raggio",
+                    "networks": "Reti",
+                    "language": "Lingua"
+                },
+                "data_description": {
+                    "radius_km": "Le chiusure il cui tratto chiuso si avvicina tanto alla zona",
+                    "networks": "L'escursionismo comprende i sentieri e i percorsi di La Svizzera a piedi",
+                    "language": "Le chiusure sono annunciate nella lingua parlata sul posto; le altre sono traduzioni. Predefinita: la lingua di Home Assistant"
+                }
+            }
+        }
+    },
+    "options": {
+        "error": {
+            "no_networks": "Scegli almeno una rete"
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "radius_km": "Raggio",
+                    "networks": "Reti",
+                    "language": "Lingua"
+                },
+                "data_description": {
+                    "language": "Le chiusure sono annunciate nella lingua parlata sul posto; le altre sono traduzioni. Predefinita: la lingua di Home Assistant"
+                }
+            }
+        }
+    },
+    "selector": {
+        "networks": {
+            "options": {
+                "hiking": "Escursionismo",
+                "cycling": "Bici",
+                "mountain_biking": "Mountain bike",
+                "skating": "Pattini"
+            }
+        },
+        "language": {
+            "options": {
+                "home_assistant": "Lingua di Home Assistant",
+                "local": "Quella della regione (come annunciata)",
+                "de": "Tedesco",
+                "fr": "Francese",
+                "it": "Italiano",
+                "en": "Inglese"
+            }
+        }
+    },
+    "services": {
+        "mute": {
+            "name": "Silenzia la chiusura",
+            "description": "Non conta più la chiusura tra quelle vicine e segna i suoi eventi come silenziati. Resta sulla mappa."
+        },
+        "unmute": {
+            "name": "Riattiva la chiusura",
+            "description": "Conta di nuovo la chiusura; i suoi eventi non sono più silenziati."
+        },
+        "toggle_mute": {
+            "name": "Attiva o disattiva il silenzio",
+            "description": "Silenzia la chiusura, o la riattiva se è silenziata."
+        }
+    }
+}

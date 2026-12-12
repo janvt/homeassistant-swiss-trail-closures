@@ -62,17 +62,31 @@ def zone(hass):
     return "zone.home"
 
 
-@pytest.fixture
-def site(aioclient_mock):
-    """The API, answering each layer's pages with the fixtures."""
+def serve(aioclient_mock, change=None) -> None:
+    """The API, answering each layer's pages with the fixtures; `change`, if
+    given, edits each line's properties first (in place), or drops the line
+    when it returns False.  The lines left are paged again, as the API
+    would."""
+    aioclient_mock.clear_requests()
     for network, layer in LAYERS.items():
-        for path in sorted(FIXTURES.glob(f"{network}-*.json")):
-            number = int(path.stem.rsplit("-", 1)[1])
+        lines = [
+            line
+            for path in sorted(FIXTURES.glob(f"{network}-*.json"))
+            for line in json.loads(path.read_text())["results"]
+        ]
+        if change is not None:
+            lines = [line for line in lines if change(line["properties"]) is not False]
+        for offset in range(0, len(lines) + 1, PAGE):
             aioclient_mock.get(
                 URL,
-                params={"layers": f"all:{layer}", "offset": str(number * PAGE)},
-                text=path.read_text(),
+                params={"layers": f"all:{layer}", "offset": str(offset)},
+                text=json.dumps({"results": lines[offset : offset + PAGE]}),
             )
+
+
+@pytest.fixture
+def site(aioclient_mock):
+    serve(aioclient_mock)
     return aioclient_mock
 
 
