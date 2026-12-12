@@ -33,11 +33,6 @@ Or copy `custom_components/swiss_trail_closures` into your configuration's
 One entry per zone: add another for a holiday flat, or for the trailhead you
 drive to. The radius and networks can be changed later under **Configure**.
 
-**Your location never leaves Home Assistant.** The API is asked for the whole
-of Switzerland, and the closures near the zone are picked out here. That is
-about 7 MB for hiking and 2 MB for the rest, every 4 hours; the data is
-published once a day.
-
 ## Entities
 
 Each entry has a device, *Trail closures near Home* (or the zone's name), with
@@ -55,7 +50,7 @@ A closure's attributes:
 | `kind` | `closed`; `closed_with_detour`; or `rerouted`, when the route only changed |
 | `reason` | `construction`, `forestry`, `falling_rocks`, `rockfall`, `landslide`, `storm_damage`, `impassable`, `structure_closed` (a bridge removed, say), `winter_pass_closure`, `event`, `rerouted` or `other` |
 | `reason_text`, `description`, `duration` | The site's own words, in Home Assistant's language where it has them (German, French, Italian, English), else German |
-| `starts`, `ends` | The dates, where the duration gives them (`02.11.2026 – 14.05.2027`). "Until further notice" or "bis Ende 2027" give none |
+| `starts`, `ends` | The dates, where the duration gives them (`02.11.2026 – 14.05.2027`) |
 | `started` | Whether it is in force yet |
 | `detour` | Whether there is a detour |
 | `networks` | `hiking`, `cycling`, `mountain_biking`, `skating` |
@@ -63,8 +58,7 @@ A closure's attributes:
 | `reported_by`, `link`, `document` | Where given |
 
 Closures come and go: one that ends, or is no longer reported, is removed, from
-the entity registry too. One whose end date has passed is left out even while
-the site still lists it, which it sometimes does for weeks.
+the entity registry too.
 
 ### On a map
 

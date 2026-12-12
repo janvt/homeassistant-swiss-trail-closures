@@ -133,6 +133,7 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
         today = dt_util.now().date()
         nearby = []
         for closure in closures:
+            # The site keeps some for weeks after they end.
             if closure.ended(today):
                 continue
             distance, point = closure.nearest(centre)

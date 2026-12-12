@@ -17,8 +17,10 @@ What is read, and why:
   network.  They are put back together by their text.  The lines' ids cannot
   be used: they are new every day.
 - The duration is free text ("01.10.2026 – 11.12.2026", "bis auf Weiteres",
-  "bis Ende 2027").  Its dates are read where it has them; a closure whose end
-  has passed is left out, as the site keeps some for weeks after.
+  "bis Ende 2027").  Only dates written out are read: a vague one is not
+  guessed at, as an end guessed too early ("bis Frühjahr 2026") would hide a
+  closure still in force.  A closure whose end has passed is left out, as the
+  site keeps some for weeks after.
 - The text is in German, French, Italian and English; the German is what the
   reporters write, the others are translations of the set phrases.
 """
@@ -179,6 +181,8 @@ class Closure:
 def parse_duration(
     text: str | None,
 ) -> tuple[datetime.date | None, datetime.date | None] | None:
+    """When a duration starts and ends, from the dates written out in it; None
+    when it has none ("bis auf Weiteres", "bis Ende 2027")."""
     if not text:
         return None
     dates = []
