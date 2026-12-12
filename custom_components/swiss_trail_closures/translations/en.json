@@ -1,0 +1,49 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "The closures near this zone are already set up"
+        },
+        "error": {
+            "no_zone": "This zone does not exist",
+            "no_networks": "Choose at least one network"
+        },
+        "step": {
+            "user": {
+                "title": "Swiss Trail Closures",
+                "description": "Closures and detours of Swiss hiking trails, bike and skating routes, as reported to the Swiss Hiking Federation and SwitzerlandMobility. All of Switzerland is downloaded and sorted here, so your location never leaves Home Assistant.",
+                "data": {
+                    "zone": "Around",
+                    "radius_km": "Radius",
+                    "networks": "Networks"
+                },
+                "data_description": {
+                    "radius_km": "Closures whose closed stretch comes this close to the zone",
+                    "networks": "Hiking covers the hiking trails and the Hiking in Switzerland routes"
+                }
+            }
+        }
+    },
+    "options": {
+        "error": {
+            "no_networks": "Choose at least one network"
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "radius_km": "Radius",
+                    "networks": "Networks"
+                }
+            }
+        }
+    },
+    "selector": {
+        "networks": {
+            "options": {
+                "hiking": "Hiking",
+                "cycling": "Cycling",
+                "mountain_biking": "Mountain biking",
+                "skating": "Skating"
+            }
+        }
+    }
+}

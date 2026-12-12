@@ -1,0 +1,123 @@
+# Swiss Trail Closures
+
+A Home Assistant integration for the closures and detours of Swiss hiking
+trails, bike, mountain bike and skating routes near you: which are closed, how
+far away, why, until when, and whether there is a detour. They are the same
+closures as on [SchweizMobil's map](https://schweizmobil.ch/en/closures-detours)
+and [map.geo.admin.ch](https://map.geo.admin.ch).
+
+Not affiliated with SwitzerlandMobility, the Swiss Hiking Federation or FEDRO.
+The data is the Federal Roads Office's (FEDRO / ASTRA) open data, on
+[opendata.swiss](https://opendata.swiss/en/dataset/sperrungen-umleitungen-wanderwege-und-wanderland):
+reported by the cantons' trail organisations, checked by the Swiss Hiking
+Federation and SwitzerlandMobility.
+
+## Installation
+
+With [HACS](https://hacs.xyz): add this repository as a custom repository of
+type *Integration*, install *Swiss Trail Closures*, and restart Home Assistant.
+
+Or copy `custom_components/swiss_trail_closures` into your configuration's
+`custom_components` folder and restart.
+
+## Configuration
+
+*Settings → Devices & services → Add integration → Swiss Trail Closures*:
+
+| | |
+|---|---|
+| Around | A zone: Home by default. Its centre is read at every update, so moving the zone moves the search |
+| Radius | Closures whose closed stretch comes this close, 1–100 km (10 by default) |
+| Networks | Hiking (the hiking trails and the Hiking in Switzerland routes), Cycling, Mountain biking, Skating |
+
+One entry per zone: add another for a holiday flat, or for the trailhead you
+drive to. The radius and networks can be changed later under **Configure**.
+
+**Your location never leaves Home Assistant.** The API is asked for the whole
+of Switzerland, and the closures near the zone are picked out here. That is
+about 7 MB for hiking and 2 MB for the rest, every 4 hours; the data is
+published once a day.
+
+## Entities
+
+Each entry has a device, *Trail closures near Home* (or the zone's name), with
+a sensor, and one `geo_location` entity per closure within the radius.
+
+| Entity | |
+|---|---|
+| `sensor.trail_closures_near_home` | How many closures are in force within the radius. `closures` lists them, nearest first; `upcoming` those announced but not started yet (the site announces up to a week ahead) |
+| `geo_location.trail_closure_<title>` | One per closure, at the closed stretch's point nearest the zone. Its state is the distance in km |
+
+A closure's attributes:
+
+| Attribute | |
+|---|---|
+| `kind` | `closed`; `closed_with_detour`; or `rerouted`, when the route only changed |
+| `reason` | `construction`, `forestry`, `falling_rocks`, `rockfall`, `landslide`, `storm_damage`, `impassable`, `structure_closed` (a bridge removed, say), `winter_pass_closure`, `event`, `rerouted` or `other` |
+| `reason_text`, `description`, `duration` | The site's own words, in Home Assistant's language where it has them (German, French, Italian, English), else German |
+| `starts`, `ends` | The dates, where the duration gives them (`02.11.2026 – 14.05.2027`). "Until further notice" or "bis Ende 2027" give none |
+| `started` | Whether it is in force yet |
+| `detour` | Whether there is a detour |
+| `networks` | `hiking`, `cycling`, `mountain_biking`, `skating` |
+| `validated` | Hiking only: new closures are published at once and checked within a few working days |
+| `reported_by`, `link`, `document` | Where given |
+
+Closures come and go: one that ends, or is no longer reported, is removed, from
+the entity registry too. One whose end date has passed is left out even while
+the site still lists it, which it sometimes does for weeks.
+
+### On a map
+
+```yaml
+type: map
+geo_location_sources:
+  - swiss_trail_closures
+entities:
+  - zone.home
+```
+
+### A notification when a closure appears nearby
+
+```yaml
+alias: Trail closure nearby
+triggers:
+  - trigger: geo_location
+    source: swiss_trail_closures
+    zone: zone.home
+    event: enter
+actions:
+  - action: notify.notify
+    data:
+      title: "Closed: {{ trigger.to_state.name }}"
+      message: >
+        {{ trigger.to_state.attributes.reason_text }},
+        {{ trigger.to_state.attributes.duration }}.
+        {{ trigger.to_state.attributes.description }}
+```
+
+A `geo_location` trigger fires when the closure's point lies inside the zone,
+so give it a zone as large as the walks you care about. Or trigger on the
+sensor's state.
+
+## What it does not know
+
+- Short closures: the reports are above all of closures of a week or more.
+- Paths that are not official hiking trails, and winter and snowshoe trails.
+- Anything not reported: the data is only as complete as the cantons' reports.
+
+## Development
+
+```bash
+uv venv --python 3.14 .venv
+uv pip install --python .venv/bin/python -r requirements_test.txt
+.venv/bin/pytest                                              # against the fixtures
+.venv/bin/pytest -p no:homeassistant -p no:socket tests_live  # against the real API
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+```
+
+The fixtures are the API's own answers, around Andermatt:
+`scripts/make_fixtures.py` writes them again.
+
+## Licence
+
+MIT. The data: FEDRO (ASTRA), open use, with the source named.
