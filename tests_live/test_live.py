@@ -61,3 +61,13 @@ async def test_every_full_date_in_a_duration_is_read(client):
         and c.dates == (None, None)
     ]
     assert not unread, unread
+
+
+@pytest.mark.parametrize("network", LAYERS)
+async def test_the_pages_neither_overlap_nor_skip(client, network):
+    """The closures are read page by page. Some of geo.admin.ch's layers page
+    unstably, repeating some features and skipping others (the municipalities'
+    do): a closure skipped would be one missing."""
+    features = await client._async_layer(LAYERS[network])
+    ids = [feature["id"] for feature in features]
+    assert len(ids) == len(set(ids))

@@ -45,10 +45,9 @@ class NearbySensor(CoordinatorEntity[ClosuresCoordinator], SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        language = self.hass.config.language
         current, upcoming = [], []
         for nearby in self.coordinator.data.values():
-            details = describe(nearby, language)
+            details = describe(nearby, self.coordinator.language(nearby))
             listed = {name: details[name] for name in LISTED if name in details}
             if nearby.started:
                 listed["ends"] = details.get("ends")

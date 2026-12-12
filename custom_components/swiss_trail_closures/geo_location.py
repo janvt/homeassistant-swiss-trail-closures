@@ -84,7 +84,7 @@ class ClosureEvent(CoordinatorEntity[ClosuresCoordinator], GeolocationEvent):
 
     def _read(self) -> None:
         nearby = self.coordinator.data[self.key]
-        self._details = describe(nearby, self.coordinator.hass.config.language)
+        self._details = describe(nearby, self.coordinator.language(nearby))
         self._attr_name = self._details.get("title") or "Closure"
         self._attr_distance = nearby.distance_km
         self._attr_latitude = nearby.point.latitude

@@ -19,14 +19,19 @@ from homeassistant.util import dt as dt_util
 
 from .closures import Closure, ClosuresError, Point, TrailClosures
 from .const import (
+    CONF_LANGUAGE,
     CONF_NETWORKS,
     CONF_RADIUS,
     CONF_ZONE,
+    DEFAULT_LANGUAGE,
     DEFAULT_NETWORKS,
     DEFAULT_RADIUS,
     DOMAIN,
+    HOME_ASSISTANT,
+    LOCAL,
     UPDATE_INTERVAL,
 )
+from .languages import LanguageAreas
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.GEO_LOCATION, Platform.SENSOR]
@@ -42,10 +47,14 @@ class Nearby:
     distance_km: float
     point: Point
     started: bool
+    # The language it was reported in: the one spoken where it is.
+    local_language: str
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ClosuresConfigEntry) -> bool:
-    coordinator = ClosuresCoordinator(hass, entry)
+    coordinator = ClosuresCoordinator(
+        hass, entry, await hass.async_add_executor_job(LanguageAreas.load)
+    )
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     _remove_gone(hass, entry, coordinator)
@@ -89,7 +98,12 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
 
     config_entry: ClosuresConfigEntry
 
-    def __init__(self, hass: HomeAssistant, entry: ClosuresConfigEntry) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ClosuresConfigEntry,
+        language_areas: LanguageAreas,
+    ) -> None:
         super().__init__(
             hass,
             _LOGGER,
@@ -98,6 +112,8 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
             update_interval=UPDATE_INTERVAL,
         )
         self.client = TrailClosures(async_get_clientsession(hass))
+        self.language_areas = language_areas
+        self.language_setting: str = entry.options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
         self.zone: str = entry.data[CONF_ZONE]
         self.radius_km: float = entry.options.get(
             CONF_RADIUS, entry.data.get(CONF_RADIUS, DEFAULT_RADIUS)
@@ -113,6 +129,14 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://schweizmobil.ch/en/closures-detours",
         )
+
+    def language(self, nearby: Nearby) -> str:
+        """The language to tell a closure in."""
+        if self.language_setting == LOCAL:
+            return nearby.local_language
+        if self.language_setting == HOME_ASSISTANT:
+            return self.hass.config.language
+        return self.language_setting
 
     def centre(self) -> Point:
         """The zone's centre, read each time: a zone can be moved."""
@@ -144,6 +168,7 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
                         distance_km=round(distance / 1000, 1),
                         point=point,
                         started=closure.started(today),
+                        local_language=self.language_areas.language(closure.location),
                     )
                 )
         nearby.sort(key=lambda n: n.distance_km)

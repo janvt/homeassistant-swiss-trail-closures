@@ -15,6 +15,7 @@ SOURCE = DOMAIN
 CONF_ZONE = "zone"
 CONF_RADIUS = "radius_km"
 CONF_NETWORKS = "networks"
+CONF_LANGUAGE = "language"
 DEFAULT_ZONE = "zone.home"
 DEFAULT_RADIUS = 10
 
@@ -23,6 +24,14 @@ CYCLING = "cycling"
 MOUNTAIN_BIKING = "mountain_biking"
 SKATING = "skating"
 DEFAULT_NETWORKS = [HIKING]
+
+# Which language the closures are told in: Home Assistant's; the one spoken
+# where each closure is, which is the one it was reported in (the others are
+# translations); or one of the four.
+HOME_ASSISTANT = "home_assistant"
+LOCAL = "local"
+LANGUAGE_CHOICES = [HOME_ASSISTANT, LOCAL, "de", "fr", "it", "en"]
+DEFAULT_LANGUAGE = HOME_ASSISTANT
 
 # The closures are checked and published once a day, usually the day after
 # they are reported.  The whole of Switzerland is downloaded each time (about

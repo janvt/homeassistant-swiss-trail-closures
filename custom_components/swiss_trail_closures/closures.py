@@ -147,14 +147,14 @@ class Closure:
                 return dates
         return None, None
 
-    def text(self, name: str, language: str) -> str | None:
-        """A text in the language, or else in German."""
+    def text(self, name: str, language: str, fallback: bool = True) -> str | None:
+        """A text in the language, or else (with fallback) in German."""
         language = language[:2].lower()
         if language not in LANGUAGES:
             language = "en"
-        value = self.properties.get(f"{name}_{language}") or self.properties.get(
-            f"{name}_de"
-        )
+        value = self.properties.get(f"{name}_{language}")
+        if not value and fallback:
+            value = self.properties.get(f"{name}_de")
         if isinstance(value, str):
             value = value.strip()
             if language == "en":
@@ -168,6 +168,13 @@ class Closure:
     def started(self, today: datetime.date) -> bool:
         start, _ = self.dates
         return start is None or start <= today
+
+    @property
+    def location(self) -> Point:
+        """A point on it, for which language it is in: the middle of its first
+        closed stretch, or of its detour when only the route changed."""
+        line = (self.closed_ways or self.detours)[0]
+        return line[len(line) // 2]
 
     def nearest(self, centre: Point) -> tuple[float, Point]:
         """The closed stretches' point nearest the centre, and how far it is in

@@ -4,6 +4,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.swiss_trail_closures.const import (
+    CONF_LANGUAGE,
     CONF_NETWORKS,
     CONF_RADIUS,
     CONF_ZONE,
@@ -23,7 +24,12 @@ async def test_a_zone_radius_and_networks(hass, zone, site):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Home"
     assert result["data"] == {CONF_ZONE: zone}
-    assert result["options"] == {CONF_RADIUS: 15, CONF_NETWORKS: ["hiking", "cycling"]}
+    # Home Assistant's language unless chosen.
+    assert result["options"] == {
+        CONF_RADIUS: 15,
+        CONF_NETWORKS: ["hiking", "cycling"],
+        CONF_LANGUAGE: "home_assistant",
+    }
 
 
 async def test_one_entry_per_zone(hass, entry, zone):
@@ -62,7 +68,12 @@ async def test_the_options(hass, entry, site):
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_RADIUS: 25, CONF_NETWORKS: ["mountain_biking"]}
+        result["flow_id"],
+        {CONF_RADIUS: 25, CONF_NETWORKS: ["mountain_biking"], CONF_LANGUAGE: "local"},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_RADIUS: 25, CONF_NETWORKS: ["mountain_biking"]}
+    assert entry.options == {
+        CONF_RADIUS: 25,
+        CONF_NETWORKS: ["mountain_biking"],
+        CONF_LANGUAGE: "local",
+    }

@@ -14,11 +14,13 @@
                 "data": {
                     "zone": "Around",
                     "radius_km": "Radius",
-                    "networks": "Networks"
+                    "networks": "Networks",
+                    "language": "Language"
                 },
                 "data_description": {
                     "radius_km": "Closures whose closed stretch comes this close to the zone",
-                    "networks": "Hiking covers the hiking trails and the Hiking in Switzerland routes"
+                    "networks": "Hiking covers the hiking trails and the Hiking in Switzerland routes",
+                    "language": "The closures are reported in the language spoken where they are; the others are translations. Home Assistant's language by default"
                 }
             }
         }
@@ -31,7 +33,11 @@
             "init": {
                 "data": {
                     "radius_km": "Radius",
-                    "networks": "Networks"
+                    "networks": "Networks",
+                    "language": "Language"
+                },
+                "data_description": {
+                    "language": "The closures are reported in the language spoken where they are; the others are translations. Home Assistant's language by default"
                 }
             }
         }
@@ -43,6 +49,16 @@
                 "cycling": "Cycling",
                 "mountain_biking": "Mountain biking",
                 "skating": "Skating"
+            }
+        },
+        "language": {
+            "options": {
+                "home_assistant": "Home Assistant's language",
+                "local": "The region's own (as reported)",
+                "de": "German",
+                "fr": "French",
+                "it": "Italian",
+                "en": "English"
             }
         }
     }

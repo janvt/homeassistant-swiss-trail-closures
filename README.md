@@ -29,9 +29,10 @@ Or copy `custom_components/swiss_trail_closures` into your configuration's
 | Around | A zone: Home by default. Its centre is read at every update, so moving the zone moves the search |
 | Radius | Closures whose closed stretch comes this close, 1–100 km (10 by default) |
 | Networks | Hiking (the hiking trails and the Hiking in Switzerland routes), Cycling, Mountain biking, Skating |
+| Language | Home Assistant's (the default); the region's own, in which each closure was reported (German, French or Italian, by where it is); or German, French, Italian or English |
 
 One entry per zone: add another for a holiday flat, or for the trailhead you
-drive to. The radius and networks can be changed later under **Configure**.
+drive to. The radius, networks and language can be changed later under **Configure**.
 
 ## Entities
 
@@ -49,13 +50,15 @@ A closure's attributes:
 |---|---|
 | `kind` | `closed`; `closed_with_detour`; or `rerouted`, when the route only changed |
 | `reason` | `construction`, `forestry`, `falling_rocks`, `rockfall`, `landslide`, `storm_damage`, `impassable`, `structure_closed` (a bridge removed, say), `winter_pass_closure`, `event`, `rerouted` or `other` |
-| `reason_text`, `description`, `duration` | The site's own words, in Home Assistant's language where it has them (German, French, Italian, English), else German |
+| `reason_text`, `description`, `duration` | The site's own words, in the language chosen where the site has it, else German |
 | `starts`, `ends` | The dates, where the duration gives them (`02.11.2026 – 14.05.2027`) |
 | `started` | Whether it is in force yet |
 | `detour` | Whether there is a detour |
 | `networks` | `hiking`, `cycling`, `mountain_biking`, `skating` |
 | `validated` | Hiking only: new closures are published at once and checked within a few working days |
 | `reported_by`, `link`, `document` | Where given |
+| `local_language` | The language it was reported in: `de`, `fr` or `it` |
+| `texts` | The title, description, reason and duration in every language the site has: `texts.fr.description` |
 
 Closures come and go: one that ends, or is no longer reported, is removed, from
 the entity registry too.
@@ -110,8 +113,12 @@ uv pip install --python .venv/bin/python -r requirements_test.txt
 ```
 
 The fixtures are the API's own answers, around Andermatt:
-`scripts/make_fixtures.py` writes them again.
+`scripts/make_fixtures.py` writes them again. The language areas are the
+Federal Statistical Office's, on swisstopo's municipal boundaries:
+`uv run --with shapely python scripts/make_language_areas.py` writes them
+again.
 
 ## Licence
 
-MIT. The data: FEDRO (ASTRA), open use, with the source named.
+MIT. The data: FEDRO (ASTRA), open use, with the source named. The language
+areas: Federal Statistical Office (BFS) and swisstopo.

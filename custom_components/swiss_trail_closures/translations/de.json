@@ -14,11 +14,13 @@
                 "data": {
                     "zone": "Um",
                     "radius_km": "Umkreis",
-                    "networks": "Netze"
+                    "networks": "Netze",
+                    "language": "Sprache"
                 },
                 "data_description": {
                     "radius_km": "Sperrungen, deren gesperrter Abschnitt der Zone so nahe kommt",
-                    "networks": "Wandern umfasst die Wanderwege und die Routen von Wanderland Schweiz"
+                    "networks": "Wandern umfasst die Wanderwege und die Routen von Wanderland Schweiz",
+                    "language": "Die Sperrungen werden in der Sprache gemeldet, die dort gesprochen wird; die anderen sind Übersetzungen. Standard: die Sprache von Home Assistant"
                 }
             }
         }
@@ -31,7 +33,11 @@
             "init": {
                 "data": {
                     "radius_km": "Umkreis",
-                    "networks": "Netze"
+                    "networks": "Netze",
+                    "language": "Sprache"
+                },
+                "data_description": {
+                    "language": "Die Sperrungen werden in der Sprache gemeldet, die dort gesprochen wird; die anderen sind Übersetzungen. Standard: die Sprache von Home Assistant"
                 }
             }
         }
@@ -43,6 +49,16 @@
                 "cycling": "Velo",
                 "mountain_biking": "Mountainbike",
                 "skating": "Skating"
+            }
+        },
+        "language": {
+            "options": {
+                "home_assistant": "Sprache von Home Assistant",
+                "local": "Die der Region (wie gemeldet)",
+                "de": "Deutsch",
+                "fr": "Französisch",
+                "it": "Italienisch",
+                "en": "Englisch"
             }
         }
     }

@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.swiss_trail_closures.closures import SWITZERLAND
 from custom_components.swiss_trail_closures.const import (
+    CONF_LANGUAGE,
     CONF_NETWORKS,
     CONF_RADIUS,
     UPDATE_INTERVAL,
@@ -184,3 +185,57 @@ async def test_when_the_api_fails_it_retries(hass, entry, aioclient_mock, answer
     aioclient_mock.get(URL, **answer)
     await setup(hass, entry)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_every_language_is_in_the_details(hass, entry, site, freezer):
+    freezer.move_to(TODAY)
+    await setup(hass, entry)
+    closure = hass.states.get("geo_location.trail_closure_andermatt_goschenen")
+    texts = closure.attributes["texts"]
+    assert set(texts) == {"de", "fr", "it", "en"}
+    assert texts["de"]["reason"] == "Baute demontiert oder gesperrt"
+    assert texts["fr"]["title"] and texts["it"]["description"]
+    # Reported in German: Andermatt is German-speaking.
+    assert closure.attributes["local_language"] == "de"
+    # The sensor's list stays short.
+    listed = hass.states.get(SENSOR).attributes["closures"][0]
+    assert "texts" not in listed
+
+
+async def test_in_the_regions_own_language(hass, entry, site, freezer):
+    """Sierre is French-speaking: told in French, though Home Assistant is in
+    English; the passes near Andermatt in German."""
+    freezer.move_to(TODAY)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            CONF_RADIUS: 100,
+            CONF_NETWORKS: ["cycling", "skating"],
+            CONF_LANGUAGE: "local",
+        },
+    )
+    await setup(hass, entry)
+    by_title = {
+        state.attributes["texts"]["de"]["title"]: state
+        for state in hass.states.async_all("geo_location")
+    }
+    sierre = by_title["Sierre"]
+    assert sierre.attributes["local_language"] == "fr"
+    assert (
+        sierre.attributes["reason_text"] == sierre.attributes["texts"]["fr"]["reason"]
+    )
+    oberalp = by_title["Oberalppass"]
+    assert oberalp.attributes["local_language"] == "de"
+    assert oberalp.name == "Oberalppass"
+    assert oberalp.attributes["reason_text"] == "Wintersperre Passtrasse"
+
+
+async def test_in_a_language_chosen(hass, entry, site, freezer):
+    freezer.move_to(TODAY)
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_RADIUS: 10, CONF_NETWORKS: ["hiking"], CONF_LANGUAGE: "it"}
+    )
+    await setup(hass, entry)
+    closure = hass.states.get("sensor.trail_closures_near_home")
+    reasons = {c["reason_text"] for c in closure.attributes["closures"]}
+    assert "Costruzione e manutenzione" in reasons

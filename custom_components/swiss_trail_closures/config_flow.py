@@ -25,13 +25,16 @@ from homeassistant.helpers.selector import (
 from . import zone_name
 from .closures import LAYERS
 from .const import (
+    CONF_LANGUAGE,
     CONF_NETWORKS,
     CONF_RADIUS,
     CONF_ZONE,
+    DEFAULT_LANGUAGE,
     DEFAULT_NETWORKS,
     DEFAULT_RADIUS,
     DEFAULT_ZONE,
     DOMAIN,
+    LANGUAGE_CHOICES,
 )
 
 RADIUS = NumberSelector(
@@ -45,11 +48,16 @@ NETWORKS = SelectSelector(
     )
 )
 
+LANGUAGE = SelectSelector(
+    SelectSelectorConfig(options=LANGUAGE_CHOICES, translation_key="language")
+)
 
-def _settings(radius: float, networks: list[str]) -> dict:
+
+def _settings(radius: float, networks: list[str], language: str) -> dict:
     return {
         vol.Required(CONF_RADIUS, default=radius): RADIUS,
         vol.Required(CONF_NETWORKS, default=networks): NETWORKS,
+        vol.Required(CONF_LANGUAGE, default=language): LANGUAGE,
     }
 
 
@@ -81,6 +89,7 @@ class ClosuresFlowHandler(ConfigFlow, domain=DOMAIN):
                     options={
                         CONF_RADIUS: user_input[CONF_RADIUS],
                         CONF_NETWORKS: user_input[CONF_NETWORKS],
+                        CONF_LANGUAGE: user_input[CONF_LANGUAGE],
                     },
                 )
         schema = vol.Schema(
@@ -88,7 +97,7 @@ class ClosuresFlowHandler(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_ZONE, default=DEFAULT_ZONE): EntitySelector(
                     EntitySelectorConfig(domain="zone")
                 ),
-                **_settings(DEFAULT_RADIUS, DEFAULT_NETWORKS),
+                **_settings(DEFAULT_RADIUS, DEFAULT_NETWORKS, DEFAULT_LANGUAGE),
             }
         )
         return self.async_show_form(
@@ -112,6 +121,7 @@ class ClosuresOptionsFlow(OptionsFlow):
             _settings(
                 options.get(CONF_RADIUS, DEFAULT_RADIUS),
                 options.get(CONF_NETWORKS, DEFAULT_NETWORKS),
+                options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE),
             )
         )
         return self.async_show_form(
