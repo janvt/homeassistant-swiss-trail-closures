@@ -1,0 +1,65 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Die Sperrungen um diese Zone sind schon eingerichtet"
+        },
+        "error": {
+            "no_zone": "Diese Zone gibt es nicht",
+            "no_networks": "Mindestens ein Netz wählen"
+        },
+        "step": {
+            "user": {
+                "title": "Swiss Trail Closures",
+                "description": "Sperrungen und Umleitungen von Wanderwegen, Velo-, Mountainbike- und Skatingrouten, wie sie den Schweizer Wanderwegen und SchweizMobil gemeldet werden. Die ganze Schweiz wird heruntergeladen und hier sortiert: Ihr Standort verlässt Home Assistant nie.",
+                "data": {
+                    "zone": "Um",
+                    "radius_km": "Umkreis",
+                    "networks": "Netze",
+                    "language": "Sprache"
+                },
+                "data_description": {
+                    "radius_km": "Sperrungen, deren gesperrter Abschnitt der Zone so nahe kommt",
+                    "networks": "Wandern umfasst die Wanderwege und die Routen von Wanderland Schweiz",
+                    "language": "Die Sperrungen werden in der Sprache gemeldet, die dort gesprochen wird; die anderen sind Übersetzungen. Standard: die Sprache von Home Assistant"
+                }
+            }
+        }
+    },
+    "options": {
+        "error": {
+            "no_networks": "Mindestens ein Netz wählen"
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "radius_km": "Umkreis",
+                    "networks": "Netze",
+                    "language": "Sprache"
+                },
+                "data_description": {
+                    "language": "Die Sperrungen werden in der Sprache gemeldet, die dort gesprochen wird; die anderen sind Übersetzungen. Standard: die Sprache von Home Assistant"
+                }
+            }
+        }
+    },
+    "selector": {
+        "networks": {
+            "options": {
+                "hiking": "Wandern",
+                "cycling": "Velo",
+                "mountain_biking": "Mountainbike",
+                "skating": "Skating"
+            }
+        },
+        "language": {
+            "options": {
+                "home_assistant": "Sprache von Home Assistant",
+                "local": "Die der Region (wie gemeldet)",
+                "de": "Deutsch",
+                "fr": "Französisch",
+                "it": "Italienisch",
+                "en": "Englisch"
+            }
+        }
+    }
+}

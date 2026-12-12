@@ -1,0 +1,15 @@
+{
+    "domain": "swiss_trail_closures",
+    "name": "Swiss Trail Closures",
+    "codeowners": [
+        "@janvt"
+    ],
+    "config_flow": true,
+    "dependencies": [],
+    "documentation": "https://github.com/janvt/homeassistant-swiss-trail-closures",
+    "integration_type": "service",
+    "iot_class": "cloud_polling",
+    "issue_tracker": "https://github.com/janvt/homeassistant-swiss-trail-closures/issues",
+    "requirements": [],
+    "version": "0.1.0b1"
+}

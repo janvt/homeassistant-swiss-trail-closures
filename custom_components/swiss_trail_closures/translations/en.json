@@ -1,0 +1,65 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "The closures near this zone are already set up"
+        },
+        "error": {
+            "no_zone": "This zone does not exist",
+            "no_networks": "Choose at least one network"
+        },
+        "step": {
+            "user": {
+                "title": "Swiss Trail Closures",
+                "description": "Closures and detours of Swiss hiking trails, bike and skating routes, as reported to the Swiss Hiking Federation and SwitzerlandMobility. All of Switzerland is downloaded and sorted here, so your location never leaves Home Assistant.",
+                "data": {
+                    "zone": "Around",
+                    "radius_km": "Radius",
+                    "networks": "Networks",
+                    "language": "Language"
+                },
+                "data_description": {
+                    "radius_km": "Closures whose closed stretch comes this close to the zone",
+                    "networks": "Hiking covers the hiking trails and the Hiking in Switzerland routes",
+                    "language": "The closures are reported in the language spoken where they are; the others are translations. Home Assistant's language by default"
+                }
+            }
+        }
+    },
+    "options": {
+        "error": {
+            "no_networks": "Choose at least one network"
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "radius_km": "Radius",
+                    "networks": "Networks",
+                    "language": "Language"
+                },
+                "data_description": {
+                    "language": "The closures are reported in the language spoken where they are; the others are translations. Home Assistant's language by default"
+                }
+            }
+        }
+    },
+    "selector": {
+        "networks": {
+            "options": {
+                "hiking": "Hiking",
+                "cycling": "Cycling",
+                "mountain_biking": "Mountain biking",
+                "skating": "Skating"
+            }
+        },
+        "language": {
+            "options": {
+                "home_assistant": "Home Assistant's language",
+                "local": "The region's own (as reported)",
+                "de": "German",
+                "fr": "French",
+                "it": "Italian",
+                "en": "English"
+            }
+        }
+    }
+}
