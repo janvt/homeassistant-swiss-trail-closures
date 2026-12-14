@@ -62,13 +62,18 @@ def zone(hass):
     return "zone.home"
 
 
-def serve(aioclient_mock, change=None) -> None:
+def serve(aioclient_mock, change=None, failing=()) -> None:
     """The API, answering each layer's pages with the fixtures; `change`, if
     given, edits each line's properties first (in place), or drops the line
     when it returns False.  The lines left are paged again, as the API
-    would."""
+    would.  The networks in `failing` time out."""
     aioclient_mock.clear_requests()
     for network, layer in LAYERS.items():
+        if network in failing:
+            aioclient_mock.get(
+                URL, params={"layers": f"all:{layer}"}, exc=TimeoutError()
+            )
+            continue
         lines = [
             line
             for path in sorted(FIXTURES.glob(f"{network}-*.json"))

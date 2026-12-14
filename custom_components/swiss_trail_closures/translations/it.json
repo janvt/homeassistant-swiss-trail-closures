@@ -25,6 +25,12 @@
             }
         }
     },
+    "issues": {
+        "service_unavailable": {
+            "title": "{service} non è raggiungibile",
+            "description": "Le chiusure dei percorsi non hanno potuto essere scaricate da {service}.\n\nNon disponibile: {sources}\n\nUltimo errore: {error}\n\nDi solito si tratta di un problema passeggero del server o della connessione Internet. Nel frattempo vengono mantenute le ultime chiusure scaricate; solo se non ce ne sono dall’avvio di Home Assistant le entità di quanto elencato non sono disponibili. L’integrazione riprova dopo 15 minuti, poi meno spesso, e questo avviso scompare da solo non appena tutto funziona di nuovo."
+        }
+    },
     "options": {
         "error": {
             "no_networks": "Scegli almeno una rete"

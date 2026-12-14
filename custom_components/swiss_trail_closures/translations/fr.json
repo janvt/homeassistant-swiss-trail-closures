@@ -25,6 +25,12 @@
             }
         }
     },
+    "issues": {
+        "service_unavailable": {
+            "title": "{service} est injoignable",
+            "description": "Les fermetures de chemins n’ont pas pu être récupérées sur {service}.\n\nIndisponible : {sources}\n\nDernière erreur : {error}\n\nIl s’agit généralement d’un problème passager du serveur ou de la connexion Internet. En attendant, les dernières fermetures récupérées sont conservées ; ce n’est que s’il n’y en a aucune depuis le démarrage de Home Assistant que les entités de ce qui est listé sont indisponibles. L’intégration réessaie après 15 minutes, puis moins souvent, et cet avis disparaît de lui-même dès que tout fonctionne à nouveau."
+        }
+    },
     "options": {
         "error": {
             "no_networks": "Choisissez au moins un réseau"
