@@ -35,9 +35,11 @@ from .const import (
     HOME_ASSISTANT,
     LOCAL,
     MUTE_KEPT,
+    RETRY_INTERVAL,
     UPDATE_INTERVAL,
 )
 from .languages import LanguageAreas
+from .repairs import async_get as async_get_repairs
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.GEO_LOCATION, Platform.SENSOR]
@@ -74,6 +76,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ClosuresConfigEntry) -> 
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ClosuresConfigEntry) -> None:
+    # Also one whose setup failed, and so was never unloaded.
+    async_get_repairs(hass).worked(entry.entry_id)
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}").async_remove()
 
 
@@ -86,7 +90,11 @@ async def _async_options_updated(
 async def async_unload_entry(hass: HomeAssistant, entry: ClosuresConfigEntry) -> bool:
     # A mute set in the last seconds is not lost to a reload.
     await entry.runtime_data.async_save()
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        # Not with async_on_unload: that also runs when the setup fails, and
+        # the repair is for when it does.
+        async_get_repairs(hass).worked(entry.entry_id)
+    return unloaded
 
 
 def _remove_gone(
@@ -137,6 +145,8 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
         # Muted closures, and when each was last seen.
         self.muted: dict[str, str] = {}
         self._to_tell: list[tuple[str, str, Snapshot, Snapshot | None]] = []
+        # Reads that failed in a row: the next comes sooner (RETRY_INTERVAL).
+        self.failures = 0
         self.language_areas = language_areas
         self.language_setting: str = entry.options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
         self.zone: str = entry.data[CONF_ZONE]
@@ -205,7 +215,18 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
         try:
             closures = await self.client.async_get(self.networks)
         except ClosuresError as err:
+            self._failed(err)
             raise UpdateFailed(str(err)) from err
+        if self.client.kept:
+            # The entities stay, with the last closures read of those layers.
+            self._failed(
+                "; ".join(map(str, self.client.kept))
+                + "; keeping the closures last read"
+            )
+        else:
+            async_get_repairs(self.hass).worked(self.config_entry.entry_id)
+            self.failures = 0
+            self.update_interval = UPDATE_INTERVAL
         today = dt_util.now().date()
         nearby = []
         for closure in closures:
@@ -227,6 +248,18 @@ class ClosuresCoordinator(DataUpdateCoordinator[dict[str, Nearby]]):
         data = {n.closure.key: n for n in nearby}
         self._remember(data, today, centre)
         return data
+
+    def _failed(self, error: object) -> None:
+        """A read that failed, whole or in part: in Repairs, since Home
+        Assistant logs only the first failure, and the next read sooner."""
+        async_get_repairs(self.hass).failed(
+            self.config_entry.entry_id, self.device_info["name"], error
+        )
+        self.failures += 1
+        # The exponent capped: an outage of days does not overflow it.
+        self.update_interval = min(
+            RETRY_INTERVAL * 2 ** min(self.failures - 1, 8), UPDATE_INTERVAL
+        )
 
     def _remember(
         self, data: dict[str, Nearby], today: datetime.date, centre: Point

@@ -25,6 +25,12 @@
             }
         }
     },
+    "issues": {
+        "service_unavailable": {
+            "title": "{service} ist nicht erreichbar",
+            "description": "Die Wegsperrungen konnten nicht von {service} abgerufen werden.\n\nNicht verfügbar: {sources}\n\nLetzter Fehler: {error}\n\nMeist ist das ein vorübergehendes Problem des Servers oder der Internetverbindung. Bis dahin bleiben die zuletzt abgerufenen Sperrungen; nur wo es seit dem Start von Home Assistant keine gibt, sind die Entitäten des Aufgeführten nicht verfügbar. Die Integration versucht es nach 15 Minuten wieder, danach seltener, und dieser Hinweis verschwindet von selbst, sobald alles wieder klappt."
+        }
+    },
     "options": {
         "error": {
             "no_networks": "Mindestens ein Netz wählen"

@@ -45,3 +45,9 @@ MUTE_KEPT = 14
 # 9 MB for all four networks, 7 MB of it hiking), so that where you are never
 # goes to the API: not every hour.
 UPDATE_INTERVAL = datetime.timedelta(hours=4)
+# After a read that failed, the next comes sooner: 15 minutes, then twice as
+# long after each further failure, up to UPDATE_INTERVAL.  A request that timed
+# out once (geo.admin.ch on 14 December 2026) does not leave the closures
+# unavailable for hours, and an outage that lasts is not downloaded from
+# every 15 minutes.
+RETRY_INTERVAL = datetime.timedelta(minutes=15)

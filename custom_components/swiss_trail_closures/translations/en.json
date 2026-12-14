@@ -25,6 +25,12 @@
             }
         }
     },
+    "issues": {
+        "service_unavailable": {
+            "title": "{service} cannot be reached",
+            "description": "The trail closures could not be fetched from {service}.\n\nUnavailable: {sources}\n\nLast error: {error}\n\nThis is usually a passing problem on the server or with the internet connection. Until then, the closures fetched last are kept; only where there are none since Home Assistant started are the entities of what is listed unavailable. The integration tries again after 15 minutes, then less often, and this notice goes away by itself once everything works again."
+        }
+    },
     "options": {
         "error": {
             "no_networks": "Choose at least one network"

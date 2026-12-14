@@ -28,6 +28,9 @@ What is read, and why:
   site keeps some for weeks after.
 - The text is in German, French, Italian and English; the German is what the
   reporters write, the others are translations of the set phrases.
+- A layer that cannot be read is taken from the last read that worked, if
+  there was one since Home Assistant started: one request that timed out does
+  not make every closure unavailable.
 """
 
 from __future__ import annotations
@@ -325,11 +328,27 @@ class TrailClosures:
 
     def __init__(self, session: aiohttp.ClientSession) -> None:
         self._session = session
+        # Each layer's lines, as last read.
+        self._last: dict[str, list[dict]] = {}
+        # Why each layer taken from the last read could not be read now.
+        self.kept: list[ClosuresError] = []
 
     async def async_get(self, networks: Iterable[str]) -> list[Closure]:
+        """The closures; ClosuresError if a layer cannot be read and was
+        never read before.  Those read before are in kept."""
         features: list[dict] = []
+        kept: list[ClosuresError] = []
         for network in networks:
-            features += await self._async_layer(LAYERS[network])
+            layer = LAYERS[network]
+            try:
+                self._last[layer] = await self._async_layer(layer)
+            except ClosuresError as err:
+                if layer not in self._last:
+                    raise
+                _LOGGER.debug("%s; keeping the last lines read", err)
+                kept.append(err)
+            features += self._last[layer]
+        self.kept = kept
         closures = group(features)
         _LOGGER.debug("%d lines, %d closures", len(features), len(closures))
         return closures

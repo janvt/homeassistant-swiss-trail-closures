@@ -65,6 +65,12 @@ A closure's attributes:
 Closures come and go: one that ends, or is no longer reported, is removed, from
 the entity registry too.
 
+When a network's closures cannot be fetched from geo.admin.ch, those fetched
+last are kept (the entities are unavailable only if none were fetched since
+Home Assistant started), and a notice in Settings → Repairs says which entries
+failed and why. The next try comes after 15 minutes, then 30, 60 and
+120, then every 4 hours again; the notice goes away by itself once one works.
+
 ### On a map
 
 ```yaml
